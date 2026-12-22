@@ -11,6 +11,12 @@ dependencies = [
     "python-dotenv>=1.2.4,<2",
 ]
 
+[project.optional-dependencies]
+test = [
+    "pytest>=9.2.0,<10",
+    "pytest-asyncio>=1.5.0,<2",
+]
+
 [project.scripts]
 neshan-mcp = "neshan_mcp.index:main"
 
@@ -20,3 +26,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/neshan_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["integration: starts the real server as a subprocess over stdio"]

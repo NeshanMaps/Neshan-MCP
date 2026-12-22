@@ -19,7 +19,14 @@ neshan-mcp
 
 Stack: FastMCP 4.x on the official `mcp` SDK 2.x. The server speaks MCP `2026-07-28` (stateless `server/discover`) and still accepts the `initialize` handshake (up to `2025-11-25`) for older clients.
 
-There is no test suite currently. Linting/type checking commands are not configured.
+```bash
+# Tests (pytest + pytest-asyncio; no network needed)
+.venv/bin/pip install -e ".[test]"
+.venv/bin/pytest                    # everything
+.venv/bin/pytest -m "not integration"   # skip the stdio subprocess tests
+```
+
+Tests live in `tests/`. `conftest.py` clears all `NESHAN_*` env vars per test and provides `make_client`, a `NeshanClient` backed by `httpx.MockTransport` that records requests, plus `sleeps` to capture retry back-off. `test_services.py` pins which endpoint and which service key every handler uses; extend its `CASES` when adding a service. Linting/type checking are not configured.
 
 ## Architecture
 
