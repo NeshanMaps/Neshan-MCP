@@ -9,8 +9,7 @@ import pytest
 
 from neshan_mcp import handlers
 from neshan_mcp.constants import SERVICES, Endpoints, service_key_env
-
-from .conftest import PNG, body_of, json_response
+from tests.helpers import PNG, body_of, json_response
 
 
 @pytest.fixture
@@ -110,7 +109,7 @@ CASES = [
         "traffic",
     ),
     ("vrp", lambda c: handlers.handle_vrp_logistic(c, **VRP_ARGS), Endpoints.VRP_LOGISTIC, "vrp"),
-    ("point", lambda c: handlers.handle_get_point(c, hash="abc"), Endpoints.POINT, "point"),
+    ("point", lambda c: handlers.handle_get_point(c, poi_hash="abc"), Endpoints.POINT, "point"),
 ]
 
 

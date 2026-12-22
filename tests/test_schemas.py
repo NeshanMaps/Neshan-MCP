@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
+from neshan_mcp.schemas.common import validate_pairs
 from neshan_mcp.schemas.routing import (
     HistoricalDirectionInput,
     IsochroneInput,
@@ -12,7 +13,6 @@ from neshan_mcp.schemas.routing import (
     TspInput,
 )
 from neshan_mcp.schemas.search import GeocodePlusInput, SearchInput
-from neshan_mcp.schemas.shared import validate_pairs
 from neshan_mcp.schemas.vrp import VRPInput
 
 
@@ -129,3 +129,27 @@ def test_vrp_dumps_time_window_alias():
     body = data.model_dump(by_alias=True, exclude_none=True)
     assert body["vehicles"][0]["timeWindow"] == {"from": "06:00:00", "to": "18:00:00"}
     assert "startLocation" not in body["vehicles"][0]
+
+
+def test_vrp_is_snake_case_in_python_and_camel_case_on_the_wire():
+    data = VRPInput(
+        vehicles=[{"id": 1, "capacity": 5, "timeWindow": {"from": "06:00:00", "to": "18:00:00"}}],
+        jobs=[{"id": 1, "location": {"latitude": 35.7, "longitude": 51.4}, "setUpTime": 30}],
+        depot={"latitude": 35.7, "longitude": 51.4},
+        plan_time=2000,
+        use_traffic_multiplier=True,
+    )
+    assert data.vehicles[0].time_window.from_time == "06:00:00"
+    assert data.jobs[0].set_up_time == 30
+    body = data.model_dump(by_alias=True, exclude_none=True)
+    assert body["planTime"] == 2000
+    assert body["useTrafficMultiplier"] is True
+    assert body["jobs"][0]["setUpTime"] == 30
+    assert body["jobs"][0]["timeWindows"] == []
+    assert not any("_" in key for key in body)
+
+
+def test_vrp_accepts_snake_case_input_too():
+    vehicle = {"id": 1, "capacity": 5, "time_window": {"from_time": "06:00:00", "to": "18:00:00"}}
+    data = VRPInput(vehicles=[vehicle], jobs=[], depot={"latitude": 0, "longitude": 0})
+    assert data.model_dump(by_alias=True)["vehicles"][0]["timeWindow"]["from"] == "06:00:00"

@@ -2,18 +2,16 @@
 
 from __future__ import annotations
 
-import json
 import os
 from collections.abc import Callable
 
 import httpx
 import pytest
 
-from neshan_mcp.appConfig import settings
-from neshan_mcp.services import NeshanClient
-from neshan_mcp.services.base import neshanClient as client_module
-
-PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
+from neshan_mcp import config
+from neshan_mcp.services import client as client_module
+from neshan_mcp.services.client import NeshanClient
+from tests.helpers import json_response
 
 
 @pytest.fixture(autouse=True)
@@ -42,10 +40,6 @@ def sleeps(monkeypatch):
     return delays
 
 
-def json_response(data, status: int = 200, **kwargs) -> httpx.Response:
-    return httpx.Response(status, json=data, **kwargs)
-
-
 @pytest.fixture
 async def make_client(sleeps):
     """Build a NeshanClient whose requests go to `handler(request) -> Response`.
@@ -64,7 +58,7 @@ async def make_client(sleeps):
 
         client = NeshanClient()
         client._client = httpx.AsyncClient(
-            base_url=settings.base_url, transport=httpx.MockTransport(record)
+            base_url=config.settings.base_url, transport=httpx.MockTransport(record)
         )
         client.requests = requests  # type: ignore[attr-defined]
         created.append(client)
@@ -73,7 +67,3 @@ async def make_client(sleeps):
     yield _make
     for client in created:
         await client.aclose()
-
-
-def body_of(request: httpx.Request):
-    return json.loads(request.content)

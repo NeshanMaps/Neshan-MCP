@@ -22,7 +22,7 @@ dev = [
 ]
 
 [project.scripts]
-neshan-mcp = "neshan_mcp.index:main"
+neshan-mcp = "neshan_mcp.server:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -48,6 +48,8 @@ select = [
     "E", "W",   # pycodestyle
     "F",        # pyflakes
     "I",        # isort
+    "N",        # pep8-naming
+    "A",        # flake8-builtins (no shadowing of builtins)
     "UP",       # pyupgrade
     "B",        # bugbear
     "SIM",      # simplify

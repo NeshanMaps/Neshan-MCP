@@ -7,7 +7,7 @@ import json
 import pytest
 from fastmcp import Client
 
-from neshan_mcp.createServer import create_server
+from neshan_mcp.server import create_server
 
 EXPECTED_TOOLS = {
     "neshan_search",

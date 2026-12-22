@@ -10,10 +10,9 @@ from fastmcp.exceptions import ToolError
 from fastmcp.utilities.types import Image
 
 from neshan_mcp import handlers
-from neshan_mcp.handlers.pointHandler import _mercator_to_wgs84
-from neshan_mcp.utils import point_links, routing_links
-
-from .conftest import PNG, json_response
+from neshan_mcp.handlers.point import _mercator_to_wgs84
+from neshan_mcp.utils.deeplinks import point_links, routing_links
+from tests.helpers import PNG, json_response
 
 ROUTE = {"origin_lat": 35.7, "origin_lng": 51.4, "dest_lat": 35.8, "dest_lng": 51.5}
 
@@ -109,7 +108,7 @@ def test_mercator_round_trip(lat, lng):
 async def test_point_links_from_mercator(make_client, global_key):
     x, y = _wgs84_to_mercator(35.6892, 51.389)
     client = make_client(lambda r: json_response({"location": {"x": x, "y": y}}))
-    result = await handlers.handle_get_point(client, hash="abc")
+    result = await handlers.handle_get_point(client, poi_hash="abc")
     assert result["neshan_links"]["android_web"].startswith("https://nshn.ir/?lat=35.6892")
 
 

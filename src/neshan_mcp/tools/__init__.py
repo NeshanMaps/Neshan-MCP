@@ -1,26 +1,24 @@
-"""MCP tool definitions (thin layer delegating to handlers)."""
+"""MCP tool definitions (thin layer delegating to handlers), one module per domain."""
 
 from __future__ import annotations
 
-from ..services import NeshanClient
-from . import (
-    mapTools,
-    mapViewTools,
-    pointTools,
-    routingTools,
-    searchTools,
-    trafficTools,
-    utilityTools,
-    vrpTools,
+from fastmcp import FastMCP
+
+from neshan_mcp.services.client import NeshanClient
+from neshan_mcp.tools import (
+    deeplink,
+    map_view,
+    point,
+    routing,
+    search,
+    static_map,
+    traffic,
+    vrp,
 )
 
+_MODULES = (search, routing, static_map, map_view, traffic, vrp, point, deeplink)
 
-def register_all(mcp, client: NeshanClient) -> None:
-    searchTools.register(mcp, client)
-    routingTools.register(mcp, client)
-    mapTools.register(mcp, client)
-    mapViewTools.register(mcp, client)
-    trafficTools.register(mcp, client)
-    vrpTools.register(mcp, client)
-    pointTools.register(mcp, client)
-    utilityTools.register(mcp, client)
+
+def register_all(mcp: FastMCP, client: NeshanClient) -> None:
+    for module in _MODULES:
+        module.register(mcp, client)

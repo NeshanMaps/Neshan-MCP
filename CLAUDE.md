@@ -26,31 +26,35 @@ Stack: FastMCP 4.x on the official `mcp` SDK 2.x. The server speaks MCP `2026-07
 .venv/bin/pytest -m "not integration"   # skip the stdio subprocess tests
 ```
 
-Tests live in `tests/`. `conftest.py` clears all `NESHAN_*` env vars per test and provides `make_client`, a `NeshanClient` backed by `httpx.MockTransport` that records requests, plus `sleeps` to capture retry back-off. `test_services.py` pins which endpoint and which service key every handler uses; extend its `CASES` when adding a service. Linting/type checking are not configured.
+Tests live in `tests/`. `conftest.py` clears all `NESHAN_*` env vars per test and provides `make_client`, a `NeshanClient` backed by `httpx.MockTransport` that records requests, plus `sleeps` to capture retry back-off. `test_services.py` pins which endpoint and which service key every handler uses; extend its `CASES` when adding a service. Shared non-fixture helpers live in `tests/helpers.py` (don't import from `conftest.py`).
+
+```bash
+# Lint and format (config in pyproject; includes pep8-naming)
+.venv/bin/ruff check && .venv/bin/ruff format --check
+```
 
 ## Architecture
 
-The codebase follows a strict four-layer pipeline: `tool → handler → service → NeshanClient`
+A four-layer pipeline: `tool → handler → service → NeshanClient`.
 
 ```
-tools/         thin MCP interface; only calls handler, never service directly
-handlers/      Pydantic validation → service call → normalize errors via @handle_api_errors
-services/      map args to Neshan API endpoints; no MCP knowledge
-services/base/ NeshanClient — sole outbound network point to the Neshan REST API (httpx, retry, key injection)
+src/neshan_mcp/
+  __init__.py      __version__ (from package metadata)
+  __main__.py      `python -m neshan_mcp`
+  server.py        create_server() (FastMCP + NeshanClient lifespan) and main(), the `neshan-mcp` entry point
+  config.py        Settings dataclass (timeout, retries, log level) from env / .env
+  constants.py     Endpoints (bump versions here), SERVICES, key env names
+  auth.py          resolve_key(service), configured_services()
+  errors.py        NeshanError, handle_api_errors (raises ToolError → isError=true), hint map
+  tools/           thin MCP interface; only calls handlers, never services
+  handlers/        Pydantic validation → service call → errors normalized by @handle_api_errors
+  services/        build Neshan requests; no MCP knowledge
+    client.py      NeshanClient — the only network I/O (httpx, retry, key injection)
+  schemas/         Pydantic input models; common.py holds Latitude/Longitude/LatLng/validate_pairs
+  utils/           coords, deeplinks, log, response (trim_response drops null fields)
 ```
 
-
-All domains (`search`, `routing`, `map`, `traffic`, `vrp`, `point`) are organized in parallel across all four layers. `tools/__init__.py:register_all` is the single registration point.
-
-
-### Key files
-
-- `createServer.py` — FastMCP factory; wires `NeshanClient` lifespan + `register_all`
-- `constants.py` — endpoint paths (bump versions here) and `SERVICES`, the list of key-scoped services
-- `appConfig.py` — `Settings` dataclass (timeout, retries, log level) read from env / `.env`
-- `auth/apiKeyResolver.py` — `resolve_key(service)`: `NESHAN_KEY_<SERVICE>` → `NESHAN_API_KEY`
-- `utils/apiErrorHandler.py` — `NeshanError`, `handle_api_errors` decorator (raises `ToolError`, so clients get `isError=true`), error hint map
-- `utils/responseTrimmer.py` — shared response post-processing (drops null fields)
+Each domain is one module with the same name in `tools/`, `handlers/`, `services/` and `schemas/`: `search`, `routing`, `static_map`, `map_view`, `traffic`, `vrp`, `point` (plus `tools/deeplink.py`, which needs no API). Handlers import a service module as `<domain>_service` (e.g. `from neshan_mcp.services import routing as routing_service`). `tools/__init__.py:register_all` is the single registration point.
 
 ### API key resolution
 
@@ -64,17 +68,19 @@ Static map endpoints send the key as a query param (`key=`) instead of a header 
 
 Tools that return an image alongside data return a list `[dict, Image]`; an `Image` nested inside a dict is serialized as a plain string by FastMCP.
 
-## Naming convention
+## Conventions
 
-File names are **camelCase** (e.g., `searchHandler.py`, `neshanClient.py`) — intentional deviation from Python's `snake_case` convention to stay consistent with the reference layout.
+- Standard Python naming (PEP 8): snake_case modules, functions and variables; PascalCase classes; absolute imports (`from neshan_mcp.x import y`). Enforced by ruff's `N` and `A` rules.
+- Neshan's camelCase JSON fields stay camelCase only on the wire: models subclass `_ApiModel` in `schemas/vrp.py` (snake_case attributes, `alias_generator=to_camel`), and services dump with `by_alias=True`.
+- Public tool names and argument names are the MCP contract. Don't rename them as part of a refactor (e.g. `neshan_get_point_by_hash(hash=...)` keeps `hash` with a `noqa: A002`).
 
-## Adding a new service within an existing domain
+## Adding a service within an existing domain
 
-Add the method to `<domain>Service`, `<domain>Schema`, `<domain>Handler`, and `<domain>Tools`.
+Add a function to `services/<domain>.py`, a model to `schemas/<domain>.py`, a `handle_*` function to `handlers/<domain>.py` (export it in `handlers/__init__.py`), and a tool in `tools/<domain>.py`. If it needs its own key, add it to `constants.SERVICES` and to `CASES` in `tests/test_services.py`.
 
 ## Adding a new domain
 
-Create a subdirectory in each of `tools/`, `handlers/`, `schemas/`, and `services/`. Register the new tools file in `tools/__init__.py:register_all`.
+Create `<domain>.py` in each of `tools/`, `handlers/`, `services/` and `schemas/`, and add the tools module to `_MODULES` in `tools/__init__.py`.
 
 ## Known caveats
 
