@@ -1,4 +1,4 @@
-"""Constant values: base URL, endpoint paths/versions, header + key-env mappings."""
+"""Constant values: base URL, endpoint paths/versions, services and key env names."""
 
 from __future__ import annotations
 
@@ -22,31 +22,34 @@ class Endpoints:
     TSP = "/v3/trip"
     STATIC_MAP = "/v5/static"
     STATIC_MAP_ARC = "/v4/static/arc"
-    ISOCHRONE = "/v1/isochrone"
+    ISOCHRONE = "/v2/isochrone"
     TRAFFIC_ANALYTICS = "/navigation/traffic/analytics/v0.1"
     VRP_LOGISTIC = "/vrp/logistic"
     POINT = "/v1/point"
     MAP_MATCHING = os.getenv("NESHAN_MAP_MATCHING_PATH", "/v3/map-matching")
 
-# Client header names (lowercased; FastMCP lowercases header keys).
 
-
-HEADER_BASE = "neshan-api-key"
-HEADER_ALIAS = "api-key"
-
-# Per-service env override variables (fall back to NESHAN_API_KEY).
-KEY_OVERRIDE_ENV = {
-    "search": "NESHAN_KEY_SEARCH",
-    "geocoding": "NESHAN_KEY_GEOCODING",
-    "routing": "NESHAN_KEY_ROUTING",
-    "historical": "NESHAN_KEY_HISTORICAL",
-    "matrix": "NESHAN_KEY_MATRIX",
-    "tsp": "NESHAN_KEY_TSP",
-    "static": "NESHAN_KEY_STATIC",
-    "static_arc": "NESHAN_KEY_STATIC_ARC",
-    "isochrone": "NESHAN_KEY_ISOCHRONE",
-    "map_matching": "NESHAN_KEY_MAP_MATCHING",
-    "traffic": "NESHAN_KEY_TRAFFIC",
-    "vrp": "NESHAN_KEY_VRP",
-    "point": "NESHAN_KEY_POINT",
+# Services that need their own API key, with the tools that use each one.
+# Each service reads NESHAN_KEY_<SERVICE> first, then falls back to NESHAN_API_KEY.
+SERVICES: dict[str, str] = {
+    "search": "Place search and reverse geocoding (neshan_search, neshan_reverse_geocode)",
+    "geocoding": "Address to coordinates (neshan_geocode, neshan_geocode_plus)",
+    "routing": "Routing: live, no-traffic and typical modes (neshan_direction)",
+    "historical": "Routing: historical mode (neshan_direction, traffic_mode='historical')",
+    "matrix": "Distance matrix (neshan_distance_matrix)",
+    "tsp": "Multi-stop route optimization (neshan_tsp)",
+    "map_matching": "Snap GPS points to roads (neshan_map_matching)",
+    "isochrone": "Reachable area, /v2 with dataset (neshan_isochrone)",
+    "static": "Static map image (neshan_static_map)",
+    "static_arc": "Static map image with an arc (neshan_static_map_arc)",
+    "traffic": "Traffic analytics (neshan_traffic_analytics)",
+    "vrp": "Fleet routing (neshan_vrp_logistic)",
+    "point": "Place details by hash (neshan_get_point_by_hash)",
 }
+
+DEFAULT_KEY_ENV = "NESHAN_API_KEY"
+
+
+def service_key_env(service: str) -> str:
+    """Name of the env variable that holds a per-service key override."""
+    return f"NESHAN_KEY_{service.upper()}"

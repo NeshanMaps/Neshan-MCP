@@ -1,11 +1,5 @@
-"""Raw Neshan API wrappers grouped by domain (no MCP knowledge)."""
+"""Thin wrappers over the Neshan REST API, one module per domain (no MCP knowledge)."""
 
-from .base import NeshanClient
-from .map import mapService
-from .point import pointService
-from .routing import routingService
-from .search import searchService
-from .traffic import trafficService
-from .vrp import vrpService
+from neshan_mcp.services.client import NeshanClient
 
-__all__ = ["NeshanClient", "searchService", "routingService", "mapService", "trafficService", "vrpService", "pointService"]
+__all__ = ["NeshanClient"]
