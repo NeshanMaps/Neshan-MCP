@@ -1,3 +1,3 @@
 from .mapSchema import StaticMapArcInput, StaticMapArcType, StaticMapInput, StaticMapType
 
-__all__ = ["StaticMapInput", "StaticMapArcInput", "StaticMapType", "StaticMapArcType"]
+__all__ = ["StaticMapArcInput", "StaticMapArcType", "StaticMapInput", "StaticMapType"]

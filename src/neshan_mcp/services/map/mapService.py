@@ -14,7 +14,8 @@ from .types import StaticMapResponse
 
 async def static_map(client: NeshanClient, data: StaticMapInput) -> StaticMapResponse:
     return await client.get_bytes_with_query_key(
-        Endpoints.STATIC_MAP, service="static",
+        Endpoints.STATIC_MAP,
+        service="static",
         params={
             "type": data.map_type,
             "zoom": data.zoom,
@@ -43,5 +44,7 @@ async def static_map_arc(client: NeshanClient, data: StaticMapArcInput) -> Stati
     if data.marker2_token is not None:
         params["marker2Token"] = data.marker2_token
     return await client.get_bytes_with_query_key(
-        Endpoints.STATIC_MAP_ARC, service="static_arc", params=params,
+        Endpoints.STATIC_MAP_ARC,
+        service="static_arc",
+        params=params,
     )

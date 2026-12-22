@@ -8,7 +8,12 @@ import pytest
 
 from neshan_mcp.handlers import mapViewHandler
 from neshan_mcp.schemas.mapview import MapViewInput
-from neshan_mcp.services.mapview.mapViewGenerator import _auto_center, _decode_polyline, _js_string, generate_map_html
+from neshan_mcp.services.mapview.mapViewGenerator import (
+    _auto_center,
+    _decode_polyline,
+    _js_string,
+    generate_map_html,
+)
 
 # Reference vector from Google's encoded polyline documentation.
 GOOGLE_POLYLINE = "_p~iF~ps|U_ulLnnqC_mqNvxq`@"
@@ -18,7 +23,7 @@ GOOGLE_POINTS = [[38.5, -120.2], [40.7, -120.95], [43.252, -126.453]]
 def test_decode_polyline_reference_vector():
     decoded = _decode_polyline(GOOGLE_POLYLINE)
     assert len(decoded) == len(GOOGLE_POINTS)
-    for got, want in zip(decoded, GOOGLE_POINTS):
+    for got, want in zip(decoded, GOOGLE_POINTS, strict=True):
         assert got == pytest.approx(want)
 
 
@@ -49,7 +54,9 @@ def test_bad_polyline_is_skipped_not_fatal():
 
 
 def test_marker_label_is_html_escaped():
-    html = generate_map_html(MapViewInput(markers=[{"lat": 35.7, "lng": 51.4, "label": "<img src=x onerror=1>"}]))
+    html = generate_map_html(
+        MapViewInput(markers=[{"lat": 35.7, "lng": 51.4, "label": "<img src=x onerror=1>"}])
+    )
     assert "<img src=x" not in html
     assert "&lt;img src=x" in html
 
@@ -57,10 +64,15 @@ def test_marker_label_is_html_escaped():
 async def test_handler_writes_file_to_output_dir(tmp_path, monkeypatch):
     monkeypatch.setattr(mapViewHandler, "_OUTPUT_DIR", str(tmp_path))
     result = await mapViewHandler.handle_map_view(
-        center_lat=35.7, center_lng=51.4, zoom=12,
+        center_lat=35.7,
+        center_lng=51.4,
+        zoom=12,
         markers=[{"lat": 35.7, "lng": 51.4, "label": "A"}],
         routes=[{"encoded_polyline": GOOGLE_POLYLINE}],
-        title="t", show_traffic=False, show_poi=True, map_key="",
+        title="t",
+        show_traffic=False,
+        show_poi=True,
+        map_key="",
     )
     path = result["file_path"]
     assert os.path.dirname(path) == str(tmp_path)
@@ -72,8 +84,15 @@ async def test_handler_writes_file_to_output_dir(tmp_path, monkeypatch):
 async def test_handler_note_empty_with_map_key(tmp_path, monkeypatch):
     monkeypatch.setattr(mapViewHandler, "_OUTPUT_DIR", str(tmp_path))
     result = await mapViewHandler.handle_map_view(
-        center_lat=35.7, center_lng=51.4, zoom=12, markers=None, routes=None,
-        title="t", show_traffic=False, show_poi=True, map_key="web-key",
+        center_lat=35.7,
+        center_lng=51.4,
+        zoom=12,
+        markers=None,
+        routes=None,
+        title="t",
+        show_traffic=False,
+        show_poi=True,
+        map_key="web-key",
     )
     # trim_response drops nothing here: note is "" (not None).
     assert result["note"] == ""

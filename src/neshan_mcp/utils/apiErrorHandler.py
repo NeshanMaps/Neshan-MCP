@@ -69,12 +69,14 @@ def handle_api_errors(fn: Callable[..., Awaitable[Any]]) -> Callable[..., Awaita
             raise _tool_error(e.as_dict()) from None
         except Exception:
             logger.exception("unhandled error in %s", fn.__name__)
-            raise _tool_error({
-                "error": True,
-                "status": None,
-                "message": "Internal error.",
-                "hint": "This is unexpected; see the server log and please report it.",
-            }) from None
+            raise _tool_error(
+                {
+                    "error": True,
+                    "status": None,
+                    "message": "Internal error.",
+                    "hint": "This is unexpected; see the server log and please report it.",
+                }
+            ) from None
         return trim_response(result)
 
     return wrapper

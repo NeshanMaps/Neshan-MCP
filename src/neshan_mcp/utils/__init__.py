@@ -8,12 +8,12 @@ from .responseTrimmer import trim_response
 
 __all__ = [
     "NeshanError",
-    "handle_api_errors",
+    "configure_logging",
     "coord",
     "coord_list",
+    "get_logger",
+    "handle_api_errors",
     "point_links",
     "routing_links",
-    "configure_logging",
-    "get_logger",
     "trim_response",
 ]

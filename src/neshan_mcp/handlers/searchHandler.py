@@ -48,8 +48,13 @@ async def handle_search(
     result = await searchService.search(
         client,
         SearchInput(
-            term=term, lat=lat, lng=lng,
-            sw_lat=sw_lat, sw_lng=sw_lng, ne_lat=ne_lat, ne_lng=ne_lng,
+            term=term,
+            lat=lat,
+            lng=lng,
+            sw_lat=sw_lat,
+            sw_lng=sw_lng,
+            ne_lat=ne_lat,
+            ne_lng=ne_lng,
             layer_slug=layer_slug,
         ),
     )

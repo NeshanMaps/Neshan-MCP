@@ -12,7 +12,7 @@ from ...utils import get_logger
 logger = get_logger("neshan_mcp.mapview")
 
 _SDK_CSS = "https://static.neshan.org/sdk/mapboxgl/v1.13.2/neshan-sdk/v1.1.3/index.css"
-_SDK_JS  = "https://static.neshan.org/sdk/mapboxgl/v1.13.2/neshan-sdk/v1.1.3/index.js"
+_SDK_JS = "https://static.neshan.org/sdk/mapboxgl/v1.13.2/neshan-sdk/v1.1.3/index.js"
 
 
 def _js_string(value: str) -> str:
@@ -66,7 +66,9 @@ def _auto_center(data: MapViewInput) -> tuple[float, float, int]:
                 pts = _decode_polyline(r.encoded_polyline)
                 all_points.extend((p[0], p[1]) for p in pts)
             except Exception:
-                logger.warning("failed to decode encoded_polyline for route %d; excluded from auto-center", i)
+                logger.warning(
+                    "failed to decode encoded_polyline for route %d; excluded from auto-center", i
+                )
         elif r.coordinates:
             all_points.extend((p[0], p[1]) for p in r.coordinates)
 
@@ -96,7 +98,8 @@ def _build_markers_js(data: MapViewInput) -> str:
     for m in data.markers:
         label_html = (
             f"<b>{html.escape(m.label)}</b><br/>{m.lat:.6f}, {m.lng:.6f}"
-            if m.label else f"{m.lat:.6f}, {m.lng:.6f}"
+            if m.label
+            else f"{m.lat:.6f}, {m.lng:.6f}"
         )
         lines.append(f"""
     new nmp_mapboxgl.Marker({{ color: {_js_string(m.color)} }})
@@ -127,7 +130,7 @@ def _build_routes_js(data: MapViewInput) -> str:
         coords_json = json.dumps(coords)
         source_id = f"route-source-{i}"
         layer_id = f"route-layer-{i}"
-        label = r.label or f"مسیر {i+1}"
+        label = r.label or f"مسیر {i + 1}"
 
         lines.append(f"""
     map.addSource('{source_id}', {{
@@ -165,10 +168,14 @@ def generate_map_html(data: MapViewInput) -> str:
     traffic_str = "true" if data.show_traffic else "false"
     poi_str = "true" if data.show_poi else "false"
 
-    routes_on_load = f"""
+    routes_on_load = (
+        f"""
     map.on('load', function() {{
         {routes_js}
-    }});""" if has_routes else ""
+    }});"""
+        if has_routes
+        else ""
+    )
 
     return f"""<!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -179,7 +186,10 @@ def generate_map_html(data: MapViewInput) -> str:
 <link rel="stylesheet" href="{_SDK_CSS}"/>
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  body {{ font-family: Tahoma, sans-serif; height: 100vh; display: flex; flex-direction: column; background: #1a1a2e; }}
+  body {{
+    font-family: Tahoma, sans-serif; height: 100vh;
+    display: flex; flex-direction: column; background: #1a1a2e;
+  }}
   #header {{
     padding: 10px 16px;
     background: #16213e;

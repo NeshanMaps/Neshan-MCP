@@ -93,4 +93,10 @@ async def test_non_ascii_message_is_readable():
 
 def test_trim_response_keeps_falsy_non_null_values():
     data = {"zero": 0, "empty": "", "false": False, "list": [], "none": None, "nested": [None, 1]}
-    assert trim_response(data) == {"zero": 0, "empty": "", "false": False, "list": [], "nested": [None, 1]}
+    assert trim_response(data) == {
+        "zero": 0,
+        "empty": "",
+        "false": False,
+        "list": [],
+        "nested": [None, 1],
+    }

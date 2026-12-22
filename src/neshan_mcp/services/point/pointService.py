@@ -11,6 +11,7 @@ from ..base import NeshanClient
 
 async def get_point(client: NeshanClient, data: PointInput) -> dict[str, Any]:
     return await client.get_json(
-        Endpoints.POINT, service="point",
+        Endpoints.POINT,
+        service="point",
         params={"hash": data.hash},
     )

@@ -28,6 +28,7 @@ class Endpoints:
     POINT = "/v1/point"
     MAP_MATCHING = os.getenv("NESHAN_MAP_MATCHING_PATH", "/v3/map-matching")
 
+
 # Services that need their own API key, with the tools that use each one.
 # Each service reads NESHAN_KEY_<SERVICE> first, then falls back to NESHAN_API_KEY.
 SERVICES: dict[str, str] = {

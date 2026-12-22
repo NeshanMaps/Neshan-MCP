@@ -15,11 +15,13 @@ from ..services import NeshanClient
 def register(mcp, client: NeshanClient) -> None:
     @mcp.tool
     async def neshan_static_map(
-        lat: Latitude, lng: Longitude,
+        lat: Latitude,
+        lng: Longitude,
         zoom: Annotated[int, Field(ge=1, le=20)] = 15,
         width: Annotated[int, Field(ge=16, le=2048)] = 500,
         height: Annotated[int, Field(ge=16, le=2048)] = 500,
-        map_type: StaticMapType = "day", marker: str | None = "red",
+        map_type: StaticMapType = "day",
+        marker: str | None = "red",
     ):
         """Render a static map image (PNG) centered on a coordinate.
 
@@ -31,14 +33,22 @@ def register(mcp, client: NeshanClient) -> None:
             marker: Marker color at the center (e.g. 'red'), or None.
         """
         return await handlers.handle_static_map(
-            client, lat=lat, lng=lng, zoom=zoom, width=width, height=height,
-            map_type=map_type, marker=marker,
+            client,
+            lat=lat,
+            lng=lng,
+            zoom=zoom,
+            width=width,
+            height=height,
+            map_type=map_type,
+            marker=marker,
         )
 
     @mcp.tool
     async def neshan_static_map_arc(
-        origin_lat: Latitude, origin_lng: Longitude,
-        dest_lat: Latitude, dest_lng: Longitude,
+        origin_lat: Latitude,
+        origin_lng: Longitude,
+        dest_lat: Latitude,
+        dest_lng: Longitude,
         width: Annotated[int, Field(ge=16, le=2000)] = 600,
         height: Annotated[int, Field(ge=16, le=1200)] = 600,
         map_type: StaticMapArcType = "standard-night",
@@ -66,10 +76,15 @@ def register(mcp, client: NeshanClient) -> None:
         """
         return await handlers.handle_static_map_arc(
             client,
-            origin_lat=origin_lat, origin_lng=origin_lng,
-            dest_lat=dest_lat, dest_lng=dest_lng,
-            width=width, height=height,
-            map_type=map_type, dashed=dashed,
+            origin_lat=origin_lat,
+            origin_lng=origin_lng,
+            dest_lat=dest_lat,
+            dest_lng=dest_lng,
+            width=width,
+            height=height,
+            map_type=map_type,
+            dashed=dashed,
             color=color,
-            marker1_token=marker1_token, marker2_token=marker2_token,
+            marker1_token=marker1_token,
+            marker2_token=marker2_token,
         )

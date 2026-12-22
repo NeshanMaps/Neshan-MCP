@@ -36,7 +36,7 @@ def register(mcp, client: NeshanClient) -> None:
             title: Page title shown in the header bar.
             center_lat: Fallback center latitude (used when no markers/routes given).
             center_lng: Fallback center longitude.
-            zoom: Initial zoom level (2–21). Auto-calculated when markers/routes are present.
+            zoom: Initial zoom level (2-21). Auto-calculated when markers/routes are present.
             markers: Marker objects to place on the map.
             routes: Route objects to draw. Each needs either 'encoded_polyline'
                 (the overview_polyline field returned by neshan_direction) or a

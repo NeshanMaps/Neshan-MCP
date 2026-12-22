@@ -74,18 +74,22 @@ async def test_5xx_after_last_retry_is_an_error(make_client, global_key):
 
 
 async def test_429_uses_retry_after_capped(make_client, global_key, sleeps):
-    responses = iter([
-        httpx.Response(429, headers={"Retry-After": "2"}),
-        httpx.Response(429, headers={"Retry-After": "120"}),
-        json_response({"ok": 1}),
-    ])
+    responses = iter(
+        [
+            httpx.Response(429, headers={"Retry-After": "2"}),
+            httpx.Response(429, headers={"Retry-After": "120"}),
+            json_response({"ok": 1}),
+        ]
+    )
     client = make_client(lambda r: next(responses))
     await client.get_json("/x", service="search", params={})
     assert sleeps == [2.0, 5.0]
 
 
 async def test_429_without_retry_after_uses_default_backoff(make_client, global_key, sleeps):
-    responses = iter([httpx.Response(429, headers={"Retry-After": "Wed, 21 Oct 2026"}), json_response({})])
+    responses = iter(
+        [httpx.Response(429, headers={"Retry-After": "Wed, 21 Oct 2026"}), json_response({})]
+    )
     client = make_client(lambda r: next(responses))
     await client.get_json("/x", service="search", params={})
     assert sleeps == [0.8]

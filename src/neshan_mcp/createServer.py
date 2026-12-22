@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
-
 from importlib.metadata import PackageNotFoundError, version
 
 from fastmcp import FastMCP

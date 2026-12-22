@@ -4,7 +4,14 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from ..schemas.routing import DirectionInput, HistoricalDirectionInput, IsochroneInput, MapMatchingInput, MatrixInput, TspInput
+from ..schemas.routing import (
+    DirectionInput,
+    HistoricalDirectionInput,
+    IsochroneInput,
+    MapMatchingInput,
+    MatrixInput,
+    TspInput,
+)
 from ..services import NeshanClient, routingService
 from ..utils import handle_api_errors, routing_links
 
@@ -54,12 +61,18 @@ async def handle_direction(
                 "are not supported when traffic_mode='historical'"
             )
         if routing_type is None or date_time is None:
-            raise ValueError("routing_type and date_time are required when traffic_mode='historical'")
+            raise ValueError(
+                "routing_type and date_time are required when traffic_mode='historical'"
+            )
         data = HistoricalDirectionInput(
-            origin_lat=origin_lat, origin_lng=origin_lng,
-            dest_lat=dest_lat, dest_lng=dest_lng,
-            routing_type=routing_type, date_time=date_time,
-            avoid_traffic_zone=avoid_traffic_zone, alternative=alternative,
+            origin_lat=origin_lat,
+            origin_lng=origin_lng,
+            dest_lat=dest_lat,
+            dest_lng=dest_lng,
+            routing_type=routing_type,
+            date_time=date_time,
+            avoid_traffic_zone=avoid_traffic_zone,
+            alternative=alternative,
         )
         result = await routingService.direction_historical(client, data)
         _attach_historical_links(result, data)
@@ -71,11 +84,16 @@ async def handle_direction(
         raise ValueError("'bearing' is not supported when traffic_mode='no_traffic'")
 
     data = DirectionInput(
-        origin_lat=origin_lat, origin_lng=origin_lng,
-        dest_lat=dest_lat, dest_lng=dest_lng,
-        vehicle=vehicle, waypoints=waypoints,
-        avoid_traffic_zone=avoid_traffic_zone, avoid_odd_even_zone=avoid_odd_even_zone,
-        alternative=alternative, bearing=bearing,
+        origin_lat=origin_lat,
+        origin_lng=origin_lng,
+        dest_lat=dest_lat,
+        dest_lng=dest_lng,
+        vehicle=vehicle,
+        waypoints=waypoints,
+        avoid_traffic_zone=avoid_traffic_zone,
+        avoid_odd_even_zone=avoid_odd_even_zone,
+        alternative=alternative,
+        bearing=bearing,
     )
     result = await _DIRECTION_SERVICE[traffic_mode](client, data)
     _attach_direction_links(result, data)

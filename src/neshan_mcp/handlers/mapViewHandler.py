@@ -9,7 +9,7 @@ from typing import Any
 
 from ..schemas.mapview import MapViewInput, MarkerInput, RouteInput
 from ..services.mapview import generate_map_html
-from ..utils import handle_api_errors, get_logger
+from ..utils import get_logger, handle_api_errors
 
 logger = get_logger("neshan_mcp.mapview")
 
@@ -59,6 +59,7 @@ async def handle_map_view(
         "note": (
             "برای نمایش نقشه پایه نشان، باید map_key (کلید Web SDK نشان) را وارد کنید. "
             "بدون آن، نقشه پایه نشان لود نمی‌شود ولی markers و مسیرها نمایش داده می‌شوند."
-            if not map_key else ""
+            if not map_key
+            else ""
         ),
     }

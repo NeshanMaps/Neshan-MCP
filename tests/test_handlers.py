@@ -31,8 +31,12 @@ async def test_historical_rejects_unsupported_options(make_client, global_key, e
     client = make_client()
     with pytest.raises(ToolError, match="not supported"):
         await handlers.handle_direction(
-            client, **ROUTE, traffic_mode="historical", routing_type="DepartAt",
-            date_time="2026-12-23T08:00", **extra,
+            client,
+            **ROUTE,
+            traffic_mode="historical",
+            routing_type="DepartAt",
+            date_time="2026-12-23T08:00",
+            **extra,
         )
     assert client.requests == []
 
@@ -49,7 +53,9 @@ async def test_time_options_only_for_historical(make_client, global_key):
 
 async def test_no_traffic_rejects_bearing(make_client, global_key):
     with pytest.raises(ToolError, match="bearing"):
-        await handlers.handle_direction(make_client(), **ROUTE, traffic_mode="no_traffic", bearing=5)
+        await handlers.handle_direction(
+            make_client(), **ROUTE, traffic_mode="no_traffic", bearing=5
+        )
 
 
 async def test_direction_attaches_links(make_client, global_key):
@@ -74,7 +80,11 @@ async def test_reverse_geocode_links(make_client, global_key):
 
 @pytest.mark.parametrize(
     ("payload", "has_links"),
-    [({"location": {"x": 1}, "lat": 35.7, "lng": 51.4}, True), ({"latitude": 1.0, "longitude": 2.0}, True), ({"status": "x"}, False)],
+    [
+        ({"location": {"x": 1}, "lat": 35.7, "lng": 51.4}, True),
+        ({"latitude": 1.0, "longitude": 2.0}, True),
+        ({"status": "x"}, False),
+    ],
 )
 async def test_geocode_links_only_when_coordinates(make_client, global_key, payload, has_links):
     client = make_client(lambda r: json_response(payload))
@@ -89,7 +99,9 @@ def _wgs84_to_mercator(lat: float, lng: float) -> tuple[float, float]:
     return x, y
 
 
-@pytest.mark.parametrize(("lat", "lng"), [(35.6892, 51.389), (36.2972, 59.6067), (0.0, 0.0), (-33.86, 151.21)])
+@pytest.mark.parametrize(
+    ("lat", "lng"), [(35.6892, 51.389), (36.2972, 59.6067), (0.0, 0.0), (-33.86, 151.21)]
+)
 def test_mercator_round_trip(lat, lng):
     assert _mercator_to_wgs84(*_wgs84_to_mercator(lat, lng)) == pytest.approx((lat, lng), abs=1e-9)
 
@@ -105,7 +117,9 @@ async def test_traffic_returns_data_then_image(make_client, global_key):
     def api(request):
         if request.url.path == "/maps/traffic.png":
             return httpx.Response(200, content=PNG)
-        return json_response({"kpi": 2, "chart": [], "staticMapUrl": "https://api.neshan.org/maps/traffic.png?sig=1"})
+        return json_response(
+            {"kpi": 2, "chart": [], "staticMapUrl": "https://api.neshan.org/maps/traffic.png?sig=1"}
+        )
 
     client = make_client(api)
     result = await handlers.handle_traffic_analytics(client, lat=35.7, lng=51.4)
@@ -113,7 +127,10 @@ async def test_traffic_returns_data_then_image(make_client, global_key):
     data, image = result
     assert data["kpi"] == 2
     assert isinstance(image, Image)
-    assert [r.url.path for r in client.requests] == ["/navigation/traffic/analytics/v0.1", "/maps/traffic.png"]
+    assert [r.url.path for r in client.requests] == [
+        "/navigation/traffic/analytics/v0.1",
+        "/maps/traffic.png",
+    ]
     assert client.requests[1].headers["Api-Key"] == global_key
 
 

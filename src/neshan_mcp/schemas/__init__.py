@@ -1,23 +1,30 @@
 """Aggregated input schemas (mirrors schemas/index)."""
 
 from .map import StaticMapInput
-from .traffic import TrafficAnalyticsInput
-from .routing import DirectionInput, HistoricalDirectionInput, IsochroneInput, MapMatchingInput, MatrixInput, TspInput
+from .routing import (
+    DirectionInput,
+    HistoricalDirectionInput,
+    IsochroneInput,
+    MapMatchingInput,
+    MatrixInput,
+    TspInput,
+)
 from .search import GeocodeInput, GeocodePlusInput, ReverseInput, SearchInput
+from .traffic import TrafficAnalyticsInput
 from .vrp import VRPInput
 
 __all__ = [
-    "SearchInput",
-    "ReverseInput",
+    "DirectionInput",
     "GeocodeInput",
     "GeocodePlusInput",
-    "DirectionInput",
     "HistoricalDirectionInput",
-    "MatrixInput",
-    "TspInput",
-    "MapMatchingInput",
     "IsochroneInput",
+    "MapMatchingInput",
+    "MatrixInput",
+    "ReverseInput",
+    "SearchInput",
     "StaticMapInput",
     "TrafficAnalyticsInput",
+    "TspInput",
     "VRPInput",
 ]

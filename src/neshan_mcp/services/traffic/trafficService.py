@@ -21,5 +21,6 @@ async def traffic_analytics_map(client: NeshanClient, url: str) -> bytes:
     The URL is always under the same base URL; strip the scheme+host to get the path.
     """
     from urllib.parse import urlparse
+
     path = urlparse(url).path
     return await client.get_bytes(path, service="traffic")

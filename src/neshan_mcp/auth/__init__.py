@@ -2,4 +2,4 @@
 
 from .apiKeyResolver import configured_services, resolve_key
 
-__all__ = ["resolve_key", "configured_services"]
+__all__ = ["configured_services", "resolve_key"]

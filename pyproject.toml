@@ -16,6 +16,10 @@ test = [
     "pytest>=9.2.0,<10",
     "pytest-asyncio>=1.5.0,<2",
 ]
+dev = [
+    "neshan-mcp[test]",
+    "ruff>=0.17.8,<0.18",
+]
 
 [project.scripts]
 neshan-mcp = "neshan_mcp.index:main"
@@ -32,3 +36,20 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = ["integration: starts the real server as a subprocess over stdio"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+extend-exclude = ["build", "dist", "lib"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "UP",       # pyupgrade
+    "B",        # bugbear
+    "SIM",      # simplify
+    "RUF",      # ruff-specific
+]

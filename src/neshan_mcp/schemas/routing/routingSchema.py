@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
-
-from typing import Literal
 
 from ..shared import Latitude, Longitude, validate_pairs
 from .common import Vehicle
@@ -99,7 +98,7 @@ class IsochroneInput(BaseModel):
     denoise: float = Field(default=0.0, ge=0.0, le=1.0)
 
     @model_validator(mode="after")
-    def _require_distance_or_time(self) -> "IsochroneInput":
+    def _require_distance_or_time(self) -> IsochroneInput:
         if self.distance is None and self.time is None:
             raise ValueError("At least one of 'distance' or 'time' must be provided.")
         return self

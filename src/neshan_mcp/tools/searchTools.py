@@ -47,8 +47,14 @@ def register(mcp, client: NeshanClient) -> None:
             no hours data and may also be open."
         """
         return await handlers.handle_search(
-            client, term, lat, lng,
-            sw_lat=sw_lat, sw_lng=sw_lng, ne_lat=ne_lat, ne_lng=ne_lng,
+            client,
+            term,
+            lat,
+            lng,
+            sw_lat=sw_lat,
+            sw_lng=sw_lng,
+            ne_lat=ne_lat,
+            ne_lng=ne_lng,
             layer_slug=layer_slug,
         )
 
@@ -115,7 +121,14 @@ def register(mcp, client: NeshanClient) -> None:
             Raw Neshan geocode response, plus a top-level 'neshan_links' entry.
         """
         return await handlers.handle_geocode_plus(
-            client, address=address, city=city, province=province,
-            bias_lat=bias_lat, bias_lng=bias_lng,
-            sw_lat=sw_lat, sw_lng=sw_lng, ne_lat=ne_lat, ne_lng=ne_lng,
+            client,
+            address=address,
+            city=city,
+            province=province,
+            bias_lat=bias_lat,
+            bias_lng=bias_lng,
+            sw_lat=sw_lat,
+            sw_lng=sw_lng,
+            ne_lat=ne_lat,
+            ne_lng=ne_lng,
         )

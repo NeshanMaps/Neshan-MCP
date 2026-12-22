@@ -10,8 +10,8 @@ from .routingSchema import (
 __all__ = [
     "DirectionInput",
     "HistoricalDirectionInput",
+    "IsochroneInput",
+    "MapMatchingInput",
     "MatrixInput",
     "TspInput",
-    "MapMatchingInput",
-    "IsochroneInput",
 ]

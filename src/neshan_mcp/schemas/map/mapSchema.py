@@ -13,8 +13,14 @@ StaticMapType = Literal["day", "night"]
 
 # Valid `type` values for the /v4/static/arc endpoint.
 StaticMapArcType = Literal[
-    "standard-day", "standard-night", "bright", "osm-bright",
-    "neshan", "dreamy", "dreamy-gold", "pelak",
+    "standard-day",
+    "standard-night",
+    "bright",
+    "osm-bright",
+    "neshan",
+    "dreamy",
+    "dreamy-gold",
+    "pelak",
 ]
 
 

@@ -18,7 +18,10 @@ TrafficMode = Literal["live", "no_traffic", "typical", "historical"]
 def register(mcp, client: NeshanClient) -> None:
     @mcp.tool
     async def neshan_direction(
-        origin_lat: Latitude, origin_lng: Longitude, dest_lat: Latitude, dest_lng: Longitude,
+        origin_lat: Latitude,
+        origin_lng: Longitude,
+        dest_lat: Latitude,
+        dest_lng: Longitude,
         traffic_mode: TrafficMode = "live",
         vehicle: Vehicle = "car",
         waypoints: list[list[float]] | None = None,
@@ -69,20 +72,23 @@ def register(mcp, client: NeshanClient) -> None:
         """
         return await handlers.handle_direction(
             client,
-            origin_lat=origin_lat, origin_lng=origin_lng,
-            dest_lat=dest_lat, dest_lng=dest_lng,
-            traffic_mode=traffic_mode, vehicle=vehicle,
+            origin_lat=origin_lat,
+            origin_lng=origin_lng,
+            dest_lat=dest_lat,
+            dest_lng=dest_lng,
+            traffic_mode=traffic_mode,
+            vehicle=vehicle,
             waypoints=waypoints,
             avoid_traffic_zone=avoid_traffic_zone,
             avoid_odd_even_zone=avoid_odd_even_zone,
-            alternative=alternative, bearing=bearing,
-            routing_type=routing_type, date_time=date_time,
+            alternative=alternative,
+            bearing=bearing,
+            routing_type=routing_type,
+            date_time=date_time,
         )
 
     @mcp.tool
-    async def neshan_distance_matrix(
-        origins: list[list[float]], destinations: list[list[float]]
-    ):
+    async def neshan_distance_matrix(origins: list[list[float]], destinations: list[list[float]]):
         """Compute travel distance and duration for every origin-destination pair.
 
         Args:
@@ -98,8 +104,10 @@ def register(mcp, client: NeshanClient) -> None:
 
     @mcp.tool
     async def neshan_tsp(
-        waypoints: list[list[float]], round_trip: bool = True,
-        source_is_any_point: bool = False, last_is_any_point: bool = False,
+        waypoints: list[list[float]],
+        round_trip: bool = True,
+        source_is_any_point: bool = False,
+        last_is_any_point: bool = False,
     ):
         """Find the optimal visiting order for multiple destinations (TSP).
 
@@ -114,8 +122,11 @@ def register(mcp, client: NeshanClient) -> None:
             and route geometry (see platform.neshan.org docs for exact shape).
         """
         return await handlers.handle_tsp(
-            client, waypoints=waypoints, round_trip=round_trip,
-            source_is_any_point=source_is_any_point, last_is_any_point=last_is_any_point,
+            client,
+            waypoints=waypoints,
+            round_trip=round_trip,
+            source_is_any_point=source_is_any_point,
+            last_is_any_point=last_is_any_point,
         )
 
     @mcp.tool
@@ -151,11 +162,14 @@ def register(mcp, client: NeshanClient) -> None:
             distance: Max reachable distance in km. At least one of distance/time is required.
             time: Max reachable time in minutes. At least one of distance/time is required.
             polygon: True → Polygon geometry; False → LineString geometry (default False).
-            denoise: Simplification level 0–1 (0 = full detail, 1 = maximum simplification).
+            denoise: Simplification level 0-1 (0 = full detail, 1 = maximum simplification).
         """
         return await handlers.handle_isochrone(
             client,
-            lat=lat, lng=lng,
-            distance=distance, time=time,
-            polygon=polygon, denoise=denoise,
+            lat=lat,
+            lng=lng,
+            distance=distance,
+            time=time,
+            polygon=polygon,
+            denoise=denoise,
         )

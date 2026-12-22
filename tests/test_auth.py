@@ -63,6 +63,17 @@ def test_configured_services_reports_source(monkeypatch):
 def test_service_key_env_names():
     assert service_key_env("map_matching") == "NESHAN_KEY_MAP_MATCHING"
     assert set(SERVICES) == {
-        "search", "geocoding", "routing", "historical", "matrix", "tsp", "map_matching",
-        "isochrone", "static", "static_arc", "traffic", "vrp", "point",
+        "search",
+        "geocoding",
+        "routing",
+        "historical",
+        "matrix",
+        "tsp",
+        "map_matching",
+        "isochrone",
+        "static",
+        "static_arc",
+        "traffic",
+        "vrp",
+        "point",
     }

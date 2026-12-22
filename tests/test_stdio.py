@@ -21,7 +21,9 @@ def _server_params(tmp_path: Path, **env: str) -> StdioServerParameters:
         pytest.skip("neshan-mcp entry point is not installed (pip install -e .)")
     base = {k: v for k, v in os.environ.items() if not k.startswith("NESHAN_")}
     # Unroutable base URL: a request that does go out fails fast instead of hitting Neshan.
-    base.update({"NESHAN_BASE_URL": "http://127.0.0.1:9", "NESHAN_MAX_RETRIES": "0", "NESHAN_TIMEOUT": "2"})
+    base.update(
+        {"NESHAN_BASE_URL": "http://127.0.0.1:9", "NESHAN_MAX_RETRIES": "0", "NESHAN_TIMEOUT": "2"}
+    )
     base.update(env)
     return StdioServerParameters(command=script, env=base, cwd=str(tmp_path))
 
@@ -42,7 +44,8 @@ async def test_per_service_key_reaches_the_network_layer(tmp_path):
 
         # routing has a key, so the request is attempted and fails on the network instead.
         routed = await client.call_tool(
-            "neshan_direction", {"origin_lat": 35.7, "origin_lng": 51.4, "dest_lat": 35.8, "dest_lng": 51.5}
+            "neshan_direction",
+            {"origin_lat": 35.7, "origin_lng": 51.4, "dest_lat": 35.8, "dest_lng": 51.5},
         )
         assert routed.is_error
         assert "Network failure" in json.loads(routed.content[0].text)["message"]

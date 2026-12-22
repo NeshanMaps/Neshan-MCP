@@ -1,3 +1,3 @@
 from .searchSchema import GeocodeInput, GeocodePlusInput, ReverseInput, SearchInput
 
-__all__ = ["SearchInput", "ReverseInput", "GeocodeInput", "GeocodePlusInput"]
+__all__ = ["GeocodeInput", "GeocodePlusInput", "ReverseInput", "SearchInput"]

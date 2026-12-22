@@ -90,7 +90,11 @@ class NeshanClient:
 
             if resp.status_code == 429 and attempt < settings.max_retries:
                 retry_after = _retry_after_seconds(resp.headers.get("Retry-After"))
-                delay = min(retry_after, _MAX_RETRY_AFTER) if retry_after is not None else 0.8 * (attempt + 1)
+                delay = (
+                    min(retry_after, _MAX_RETRY_AFTER)
+                    if retry_after is not None
+                    else 0.8 * (attempt + 1)
+                )
                 logger.warning("429 on %s (attempt %d): backing off %.1fs", path, attempt, delay)
                 await asyncio.sleep(delay)
                 continue

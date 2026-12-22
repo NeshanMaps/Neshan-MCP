@@ -16,7 +16,9 @@ def main() -> None:
     if missing:
         logger.warning(
             "No API key for: %s. Set %s (all services) or %s per service.",
-            ", ".join(missing), DEFAULT_KEY_ENV, service_key_env("<service>"),
+            ", ".join(missing),
+            DEFAULT_KEY_ENV,
+            service_key_env("<service>"),
         )
     logger.info("Starting Neshan MCP (stdio)")
     create_server().run(transport="stdio", show_banner=False)

@@ -46,7 +46,8 @@ def register(mcp, client: NeshanClient) -> None:
             use_traffic_multiplier: Apply live traffic to duration estimates.
 
         Returns:
-            - routes: Per-vehicle route with distance, duration, encoded geometry, and ordered steps.
+            - routes: Per-vehicle route with distance, duration, encoded geometry,
+              and ordered steps.
             - summary: Total distance, duration, routes count, unassigned jobs count.
             - violationMessages: Any constraint violations.
         """

@@ -3,10 +3,24 @@
 from __future__ import annotations
 
 from ...constants import Endpoints
-from ...schemas.routing import DirectionInput, HistoricalDirectionInput, IsochroneInput, MapMatchingInput, MatrixInput, TspInput
+from ...schemas.routing import (
+    DirectionInput,
+    HistoricalDirectionInput,
+    IsochroneInput,
+    MapMatchingInput,
+    MatrixInput,
+    TspInput,
+)
 from ...utils import coord, coord_list
 from ..base import NeshanClient
-from .types import DirectionResponse, HistoricalDirectionResponse, IsochroneResponse, MapMatchingResponse, MatrixResponse, TspResponse
+from .types import (
+    DirectionResponse,
+    HistoricalDirectionResponse,
+    IsochroneResponse,
+    MapMatchingResponse,
+    MatrixResponse,
+    TspResponse,
+)
 
 
 def _direction_params(data: DirectionInput) -> dict:
@@ -31,19 +45,16 @@ async def direction(client: NeshanClient, data: DirectionInput) -> DirectionResp
     )
 
 
-async def direction_no_traffic(
-    client: NeshanClient, data: DirectionInput
-) -> DirectionResponse:
+async def direction_no_traffic(client: NeshanClient, data: DirectionInput) -> DirectionResponse:
     params = _direction_params(data)
     params.pop("bearing", None)
-    return await client.get_json(
-        Endpoints.DIRECTION_NO_TRAFFIC, service="routing", params=params
-    )
+    return await client.get_json(Endpoints.DIRECTION_NO_TRAFFIC, service="routing", params=params)
 
 
 async def distance_matrix(client: NeshanClient, data: MatrixInput) -> MatrixResponse:
     return await client.get_json(
-        Endpoints.DISTANCE_MATRIX, service="matrix",
+        Endpoints.DISTANCE_MATRIX,
+        service="matrix",
         params={
             "origins": coord_list(data.origins),
             "destinations": coord_list(data.destinations),
@@ -53,7 +64,8 @@ async def distance_matrix(client: NeshanClient, data: MatrixInput) -> MatrixResp
 
 async def tsp(client: NeshanClient, data: TspInput) -> TspResponse:
     return await client.get_json(
-        Endpoints.TSP, service="tsp",
+        Endpoints.TSP,
+        service="tsp",
         params={
             "waypoints": coord_list(data.waypoints),
             "roundTrip": str(data.round_trip).lower(),
@@ -65,7 +77,8 @@ async def tsp(client: NeshanClient, data: TspInput) -> TspResponse:
 
 async def map_matching(client: NeshanClient, data: MapMatchingInput) -> MapMatchingResponse:
     return await client.post_json(
-        Endpoints.MAP_MATCHING, service="map_matching",
+        Endpoints.MAP_MATCHING,
+        service="map_matching",
         body={"path": coord_list(data.path_points)},
     )
 
