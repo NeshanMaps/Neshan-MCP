@@ -8,6 +8,7 @@ import math
 
 from neshan_mcp.schemas.map_view import MapViewInput
 from neshan_mcp.utils.log import get_logger
+from neshan_mcp.utils.polyline import decode_polyline
 
 logger = get_logger("neshan_mcp.mapview")
 
@@ -27,32 +28,6 @@ def _js_string(value: str) -> str:
     return json.dumps(value).replace("</", "<\\/")
 
 
-def _decode_polyline(encoded: str) -> list[list[float]]:
-    """Decode Google encoded polyline to [[lat, lng], ...] list."""
-    coords: list[list[float]] = []
-    index = 0
-    lat = 0
-    lng = 0
-    while index < len(encoded):
-        for is_lng in (False, True):
-            result = 0
-            shift = 0
-            while True:
-                b = ord(encoded[index]) - 63
-                index += 1
-                result |= (b & 0x1F) << shift
-                shift += 5
-                if b < 0x20:
-                    break
-            delta = ~(result >> 1) if result & 1 else result >> 1
-            if is_lng:
-                lng += delta
-            else:
-                lat += delta
-        coords.append([lat / 1e5, lng / 1e5])
-    return coords
-
-
 def _auto_center(data: MapViewInput) -> tuple[float, float, int]:
     """Compute center and zoom that fit every marker and route point."""
     all_points: list[tuple[float, float]] = []
@@ -63,7 +38,7 @@ def _auto_center(data: MapViewInput) -> tuple[float, float, int]:
     for i, r in enumerate(data.routes):
         if r.encoded_polyline:
             try:
-                pts = _decode_polyline(r.encoded_polyline)
+                pts = decode_polyline(r.encoded_polyline)
                 all_points.extend((p[0], p[1]) for p in pts)
             except Exception:
                 logger.warning(
@@ -117,7 +92,7 @@ def _build_routes_js(data: MapViewInput) -> str:
         coords: list[list[float]] = []
         if r.encoded_polyline:
             try:
-                pts = _decode_polyline(r.encoded_polyline)
+                pts = decode_polyline(r.encoded_polyline)
                 coords = [[p[1], p[0]] for p in pts]  # mapbox wants [lng, lat]
             except Exception:
                 logger.warning("failed to decode encoded_polyline for route %d; route skipped", i)

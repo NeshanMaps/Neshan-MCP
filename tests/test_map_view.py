@@ -10,10 +10,10 @@ from neshan_mcp.handlers import map_view as map_view_handler
 from neshan_mcp.schemas.map_view import MapViewInput
 from neshan_mcp.services.map_view import (
     _auto_center,
-    _decode_polyline,
     _js_string,
     generate_map_html,
 )
+from neshan_mcp.utils.polyline import decode_polyline
 
 # Reference vector from Google's encoded polyline documentation.
 GOOGLE_POLYLINE = "_p~iF~ps|U_ulLnnqC_mqNvxq`@"
@@ -21,14 +21,14 @@ GOOGLE_POINTS = [[38.5, -120.2], [40.7, -120.95], [43.252, -126.453]]
 
 
 def test_decode_polyline_reference_vector():
-    decoded = _decode_polyline(GOOGLE_POLYLINE)
+    decoded = decode_polyline(GOOGLE_POLYLINE)
     assert len(decoded) == len(GOOGLE_POINTS)
     for got, want in zip(decoded, GOOGLE_POINTS, strict=True):
         assert got == pytest.approx(want)
 
 
 def test_decode_empty_polyline():
-    assert _decode_polyline("") == []
+    assert decode_polyline("") == []
 
 
 def test_js_string_cannot_close_script_tag():

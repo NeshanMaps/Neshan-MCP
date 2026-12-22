@@ -33,7 +33,7 @@ async def test_latest_protocol_and_server_info(tmp_path):
         assert client.protocol_version == "2026-07-28"
         assert client.server_info.name == "neshan-mcp"
         tools = await client.list_tools()
-        assert len(tools.tools) == 16
+        assert len(tools.tools) == 25
 
 
 async def test_per_service_key_reaches_the_network_layer(tmp_path):

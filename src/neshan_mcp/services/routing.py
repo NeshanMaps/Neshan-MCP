@@ -100,13 +100,16 @@ async def direction_historical(
 
 
 async def isochrone(client: NeshanClient, data: IsochroneInput) -> dict[str, Any]:
-    params: dict = {
-        "location": coord(data.lat, data.lng),
-        "polygon": str(data.polygon).lower(),
+    params: dict[str, Any] = {
+        "latitude": data.lat,
+        "longitude": data.lng,
+        "polygons": str(data.polygon).lower(),
         "denoise": data.denoise,
     }
-    if data.distance is not None:
-        params["distance"] = data.distance
     if data.time is not None:
         params["time"] = data.time
+    if data.distance is not None:
+        params["distance"] = data.distance
+    if data.dataset is not None:
+        params["dataset"] = data.dataset
     return await client.get_json(Endpoints.ISOCHRONE, service="isochrone", params=params)

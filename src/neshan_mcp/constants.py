@@ -22,7 +22,7 @@ class Endpoints:
     TSP = "/v3/trip"
     STATIC_MAP = "/v5/static"
     STATIC_MAP_ARC = "/v4/static/arc"
-    ISOCHRONE = "/v1/isochrone"
+    ISOCHRONE = "/v2/isochrone"
     TRAFFIC_ANALYTICS = "/navigation/traffic/analytics/v0.1"
     VRP_LOGISTIC = "/vrp/logistic"
     POINT = "/v1/point"
@@ -39,7 +39,7 @@ SERVICES: dict[str, str] = {
     "matrix": "Distance matrix (neshan_distance_matrix)",
     "tsp": "Multi-stop route optimization (neshan_tsp)",
     "map_matching": "Snap GPS points to roads (neshan_map_matching)",
-    "isochrone": "Reachable area (neshan_isochrone)",
+    "isochrone": "Reachable area, /v2 with dataset (neshan_isochrone)",
     "static": "Static map image (neshan_static_map)",
     "static_arc": "Static map image with an arc (neshan_static_map_arc)",
     "traffic": "Traffic analytics (neshan_traffic_analytics)",

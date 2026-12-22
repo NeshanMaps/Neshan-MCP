@@ -16,12 +16,15 @@
 - **ناحیه دسترس‌پذیری (Isochrone)** — مشخص کردن محدوده‌ای که در زمان/فاصله مشخص از یک نقطه قابل دسترسی است
 - **ماتریس فاصله/زمان** — فاصله و زمان سفر بین چند مبدا و مقصد به‌صورت هم‌زمان
 - **مسیریابی ناوگان (VRP)** — تخصیص بهینه‌ی سفارش‌ها به چند وسیله نقلیه با در نظر گرفتن ظرفیت و بازه زمانی
-- **نقشه استاتیک** — گرفتن یک تصویر نقشه از یک نقطه، یا نقشه‌ای با کمانی بین مبدا و مقصد
+- **نقشه استاتیک** — گرفتن یک تصویر نقشه از یک نقطه (با امکان رسم نقطه، خط و چندضلعی به‌صورت GeoJSON روی آن)، یا نقشه‌ای با کمانی بین مبدا و مقصد
 - **نقشه تعاملی** — ساخت یک صفحه نقشه با نشانگر و مسیر، قابل باز کردن در مرورگر
 - **تحلیل ترافیک** — وضعیت ترافیک یک منطقه در ۲۴ ساعت گذشته
-- **جزئیات یک مکان** — گرفتن اطلاعات کامل یک نتیجه جستجو (آدرس، دسته‌بندی، محله)
+- **جزئیات یک مکان** — گرفتن اطلاعات کامل یک نتیجه جستجو (نام، آدرس، تلفن، وب‌سایت، دسته‌بندی، شبکه‌های اجتماعی)
+- **محاسبات محلی GIS (بدون اینترنت و بدون کلید)** — فاصله‌ی مستقیم، جهت (bearing)، نزدیک‌ترین نقطه، نقاط داخل یک چندضلعی، کادر محدوده (bbox)، مساحت، بافر دور نقطه یا خط، و رمزگشایی polyline
 
 همه‌ی این‌ها از طریق مکالمه‌ی طبیعی با دستیار اتفاق می‌افتد؛ خودت لازم نیست چیزی درباره‌ی API یا اندپوینت‌ها بدانی.
+
+خروجی ابزارها مرتب و کم‌حجم است (با `outputSchema`)؛ ابزارهای مسیریابی، map matching و isochrone به‌طور پیش‌فرض هندسه‌ی حجیم (polyline و مختصات) را حذف می‌کنند و با `response_detail: "full"` کامل برمی‌گردانند. وقتی چند نتیجه برگردد، فیلد `is_ambiguous` روشن می‌شود تا دستیار بی‌دلیل اولی را انتخاب نکند. فهرست `layer_slug`های معتبر جستجو هم در resource به آدرس `neshan://search/layers` (و ابزار `neshan_list_search_layers`) هست.
 
 ## سریع‌ترین راه: استفاده از سرور آماده
 
@@ -90,7 +93,7 @@ cp .env.example .env
 | `NESHAN_KEY_MATRIX` | Distance matrix (neshan_distance_matrix) |
 | `NESHAN_KEY_TSP` | Multi-stop route optimization (neshan_tsp) |
 | `NESHAN_KEY_MAP_MATCHING` | Snap GPS points to roads (neshan_map_matching) |
-| `NESHAN_KEY_ISOCHRONE` | Reachable area (neshan_isochrone) |
+| `NESHAN_KEY_ISOCHRONE` | Reachable area, /v2 with dataset (neshan_isochrone) |
 | `NESHAN_KEY_STATIC` | Static map image (neshan_static_map) |
 | `NESHAN_KEY_STATIC_ARC` | Static map image with an arc (neshan_static_map_arc) |
 | `NESHAN_KEY_TRAFFIC` | Traffic analytics (neshan_traffic_analytics) |

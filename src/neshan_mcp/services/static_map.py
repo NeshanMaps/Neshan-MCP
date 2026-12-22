@@ -12,18 +12,19 @@ from neshan_mcp.services.client import NeshanClient
 
 
 async def static_map(client: NeshanClient, data: StaticMapInput) -> bytes:
+    params = {
+        "type": data.map_type,
+        "zoom": data.zoom,
+        "width": data.width,
+        "height": data.height,
+        "latitude": data.lat,
+        "longitude": data.lng,
+        "marker": data.marker,
+    }
+    if data.geojson is not None:
+        params["geojson"] = data.geojson
     return await client.get_bytes_with_query_key(
-        Endpoints.STATIC_MAP,
-        service="static",
-        params={
-            "type": data.map_type,
-            "zoom": data.zoom,
-            "width": data.width,
-            "height": data.height,
-            "latitude": data.lat,
-            "longitude": data.lng,
-            "marker": data.marker,
-        },
+        Endpoints.STATIC_MAP, service="static", params=params
     )
 
 

@@ -1,4 +1,4 @@
-"""MCP tool definitions for the map domain."""
+"""MCP tool and resource definitions for the static map domain."""
 
 from __future__ import annotations
 
@@ -8,30 +8,40 @@ from fastmcp import FastMCP
 from pydantic import Field
 
 from neshan_mcp import handlers
+from neshan_mcp.handlers.static_map import STATIC_MAP_RESOURCE_TEMPLATE, read_static_map_resource
 from neshan_mcp.schemas.common import Latitude, Longitude
-from neshan_mcp.schemas.static_map import StaticMapArcType, StaticMapType
+from neshan_mcp.schemas.geojson import OverlayInput
+from neshan_mcp.schemas.static_map import StaticMapArcType, StaticMapOutput, StaticMapType
 from neshan_mcp.services.client import NeshanClient
 
 
 def register(mcp: FastMCP, client: NeshanClient) -> None:
-    @mcp.tool
+    @mcp.tool(title="Static map", output_schema=StaticMapOutput.model_json_schema())
     async def neshan_static_map(
-        lat: Latitude,
-        lng: Longitude,
-        zoom: Annotated[int, Field(ge=1, le=20)] = 15,
-        width: Annotated[int, Field(ge=16, le=2048)] = 500,
-        height: Annotated[int, Field(ge=16, le=2048)] = 500,
-        map_type: StaticMapType = "day",
-        marker: str | None = "red",
+        lat: Annotated[Latitude, Field(description="Latitude of the map center.")],
+        lng: Annotated[Longitude, Field(description="Longitude of the map center.")],
+        zoom: Annotated[int, Field(ge=1, le=20, description="Map zoom level (1-20).")] = 15,
+        width: Annotated[int, Field(ge=16, le=2048, description="Image width in pixels.")] = 500,
+        height: Annotated[int, Field(ge=16, le=2048, description="Image height in pixels.")] = 500,
+        map_type: Annotated[StaticMapType, Field(description='"day" or "night" style.')] = "day",
+        marker: Annotated[
+            str | None,
+            Field(
+                description='Marker color/style placed at the center (e.g. "red"), or null for '
+                "none. Unrelated to per-feature styling inside geojson."
+            ),
+        ] = "red",
+        geojson: OverlayInput | None = None,
     ):
-        """Render a static map image (PNG) centered on a coordinate.
+        """Render a static PNG map image centered on a coordinate, with an optional
+        center marker and/or a geojson overlay (points, lines and polygons with
+        per-feature styling).
 
-        Args:
-            lat, lng: Center of the map.
-            zoom: Zoom level (1-20).
-            width, height: Image size in pixels (16-2048).
-            map_type: 'day' or 'night'.
-            marker: Marker color at the center (e.g. 'red'), or None.
+        Composes with other tools: an isochrone polygon, a route polyline decoded with
+        neshan_decode_polyline, neshan_buffer rings or search coordinates can all go
+        straight into geojson. The PNG comes back inline as an image, plus a
+        resource_link (image_resource_uri) that re-renders the same map via
+        resources/read. Each call is an upstream render request.
         """
         return await handlers.handle_static_map(
             client,
@@ -42,9 +52,21 @@ def register(mcp: FastMCP, client: NeshanClient) -> None:
             height=height,
             map_type=map_type,
             marker=marker,
+            geojson=geojson,
         )
 
-    @mcp.tool
+    @mcp.resource(
+        STATIC_MAP_RESOURCE_TEMPLATE,
+        name="static_map_render",
+        title="Rendered static map PNG",
+        description="The PNG referenced by a neshan_static_map result's resource_link. Each "
+        "read performs a fresh render; nothing is cached by this server.",
+        mime_type="image/png",
+    )
+    async def static_map_render(payload: str) -> bytes:
+        return await read_static_map_resource(client, payload)
+
+    @mcp.tool(title="Static map with arc")
     async def neshan_static_map_arc(
         origin_lat: Latitude,
         origin_lng: Longitude,

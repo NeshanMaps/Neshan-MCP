@@ -9,6 +9,7 @@ dependencies = [
     "httpx>=0.29.0,<1",
     "pydantic>=2.14.4,<3",
     "python-dotenv>=1.2.4,<2",
+    "shapely>=2.2.0,<3",
 ]
 
 [project.optional-dependencies]

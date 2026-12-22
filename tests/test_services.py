@@ -149,7 +149,7 @@ async def test_static_maps_send_key_in_query(make_client, per_service_keys, call
     assert request.url.path == path
     assert request.url.params["key"] == f"key-{service}"
     assert "Api-Key" not in request.headers
-    assert type(result).__name__ == "Image"
+    assert type(result).__name__ in {"Image", "ToolResult"}
 
 
 def test_every_service_is_covered():
@@ -202,11 +202,16 @@ async def test_vrp_posts_aliased_body(make_client, global_key):
 
 async def test_isochrone_params(make_client, global_key):
     client = make_client()
-    await handlers.handle_isochrone(client, lat=35.7, lng=51.4, distance=2.5, polygon=True)
-    params = client.requests[0].url.params
-    assert params["location"] == "35.7,51.4"
-    assert params["polygon"] == "true"
+    await handlers.handle_isochrone(
+        client, lat=35.7, lng=51.4, distance=2.5, polygon=True, dataset="PEDESTRIAN"
+    )
+    request = client.requests[0]
+    assert request.url.path == "/v2/isochrone"
+    params = request.url.params
+    assert (params["latitude"], params["longitude"]) == ("35.7", "51.4")
+    assert params["polygons"] == "true"
     assert params["distance"] == "2.5"
+    assert params["dataset"] == "PEDESTRIAN"
     assert "time" not in params
 
 

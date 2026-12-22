@@ -16,18 +16,18 @@ from neshan_mcp.utils.log import configure_logging, get_logger
 logger = get_logger("neshan_mcp")
 
 INSTRUCTIONS = (
-    "Tools for Iran's Neshan Maps Platform: place search, geocoding, reverse "
-    "geocoding, routing (car/motorcycle/pedestrian; choose a traffic_mode of "
-    "live/no_traffic/typical/historical), isochrone, distance matrix, "
-    "multi-stop optimization (TSP), static map images, "
-    "Neshan app deeplink generation, and traffic analytics. "
-    "Search and routing results include neshan_links (android_web + ios) automatically. "
-    "Traffic analytics returns a 24-hour congestion chart, an overall KPI score, "
-    "and a static PNG map of the area. "
-    "VRP logistic solves fleet routing problems: assigns jobs to vehicles respecting "
-    "capacity, skills, and time-windows, and returns optimized routes with geometry. "
-    "Point lookup fetches full details of a place (address, category, coordinates, "
-    "neighbourhood) using the poiHash returned by neshan_search results. "
+    "Tools for Iran's Neshan Maps Platform. Network tools: place search, geocoding, "
+    "reverse geocoding, place details by poi_hash, routing (car/motorcycle/pedestrian; "
+    "traffic_mode live/no_traffic/typical/historical), distance matrix, multi-stop "
+    "optimization (TSP), map matching, isochrone, static map images (with a GeoJSON "
+    "overlay), traffic analytics and fleet routing (VRP). Local tools that cost nothing "
+    "and need no network: distance, bearing, nearest point, points within polygon, "
+    "bounding box, area, buffer, polyline decoding, interactive map HTML and Neshan "
+    "deeplinks; prefer them when they can answer the question. Results are compact by "
+    "default: routing and isochrone tools drop bulky geometry unless response_detail is "
+    "'full'. When is_ambiguous is true, several candidates came back: don't silently pick "
+    "the first. Search, geocoding and routing results include neshan_links (android_web, "
+    "ios). Valid search layer slugs are in the neshan://search/layers resource. "
     "Coordinates are (lat, lng) in decimal degrees."
 )
 

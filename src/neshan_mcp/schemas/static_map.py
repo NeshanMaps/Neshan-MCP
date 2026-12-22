@@ -1,4 +1,4 @@
-"""Input schema for the map domain (static map)."""
+"""Input and output schemas for the static map domain."""
 
 from __future__ import annotations
 
@@ -32,6 +32,17 @@ class StaticMapInput(BaseModel):
     height: int = Field(default=500, ge=16, le=2048)
     map_type: StaticMapType = "day"
     marker: str | None = "red"
+    geojson: str | None = Field(
+        default=None, description="Overlay as serialized [lng, lat] GeoJSON (see Overlay)."
+    )
+
+
+class StaticMapOutput(BaseModel):
+    image_resource_uri: str = Field(
+        description="URI of the same render; read it with resources/read to fetch the PNG "
+        "again. A resource_link content block points at it too, and the PNG itself comes as a "
+        "separate image content block."
+    )
 
 
 class StaticMapArcInput(BaseModel):
