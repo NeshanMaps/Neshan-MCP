@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from .appConfig import settings
+from .auth import configured_services
+from .constants import DEFAULT_KEY_ENV, service_key_env
 from .createServer import create_server
 from .utils import configure_logging, get_logger
 
@@ -11,13 +12,14 @@ logger = get_logger("neshan_mcp")
 
 
 def main() -> None:
-    if not settings.has_default_key:
+    missing = [s for s, src in configured_services().items() if src == "missing"]
+    if missing:
         logger.warning(
-            "stdio mode with no NESHAN_API_KEY set. Tools will return an auth "
-            "error until a key is provided (set NESHAN_API_KEY in env)."
+            "No API key for: %s. Set %s (all services) or %s per service.",
+            ", ".join(missing), DEFAULT_KEY_ENV, service_key_env("<service>"),
         )
     logger.info("Starting Neshan MCP (stdio)")
-    create_server().run()
+    create_server().run(transport="stdio", show_banner=False)
 
 
 if __name__ == "__main__":

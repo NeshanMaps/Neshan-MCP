@@ -1,19 +1,18 @@
 [project]
 name = "neshan-mcp"
-version = "0.3.0"
+version = "0.4.0"
 description = "Model Context Protocol (MCP) server for Neshan Maps Platform"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
-    "fastmcp>=2.0.0",
-    "httpx>=0.27",
-    "pydantic>=2.0",
-    "python-dotenv>=1.0",
+    "fastmcp>=4.2.10,<5",
+    "httpx>=0.29.0,<1",
+    "pydantic>=2.14.4,<3",
+    "python-dotenv>=1.2.4,<2",
 ]
 
 [project.scripts]
 neshan-mcp = "neshan_mcp.index:main"
-neshan-mcp-http = "neshan_mcp.indexHttp:main"
 
 [build-system]
 requires = ["hatchling"]

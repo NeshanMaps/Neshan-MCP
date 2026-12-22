@@ -46,7 +46,7 @@
 
 ## چیزهایی که لازم داری (برای اجرای خودت)
 
-1. **Python 3.10 یا بالاتر**
+1. **Python 3.11 یا بالاتر**
 2. **کلید API نشان** — از [platform.neshan.org](https://platform.neshan.org) ثبت‌نام کن و کلید سرویس(های) موردنظرت را بگیر (رایگان برای شروع)
 3. یکی از این کلاینت‌ها: Claude Desktop، Cursor، یا هر کلاینت دیگری که از MCP پشتیبانی می‌کند
 
@@ -68,7 +68,7 @@ pip install -e .
 
 مقدار `NESHAN_API_KEY` را در بخش `env` تنظیمات کلاینت بگذار (بخش «اتصال به Claude Desktop» را ببین).
 
-**روش ۲ — فایل env (برای اجرا در ترمینال یا Docker):**
+**روش ۲ — فایل env (برای اجرا در ترمینال):**
 
 ```bash
 cp .env.example .env
@@ -77,25 +77,42 @@ cp .env.example .env
 
 فایل `.env` از پوشه‌ای خوانده می‌شود که سرور از آن اجرا می‌شود، پس برای کلاینت‌های دسکتاپ روش ۱ مطمئن‌تر است.
 
-**روش ۳ — ارسال کلید در هدر درخواست (برای حالت HTTP):**
+### کلید کلی و کلید جدا برای هر سرویس
 
-اگر سرور را به‌صورت HTTP اجرا می‌کنی، می‌توانی کلید را در هر اتصال جداگانه بفرستی و نیازی به فایل env نیست (بخش «اتصال کلاینت» را ببین).
+`NESHAN_API_KEY` کلید کلی است و همه‌ی سرویس‌ها از آن استفاده می‌کنند. اگر برای یک سرویس کلید جدا داری، متغیر همان سرویس را ست کن؛ آن سرویس کلید خودش را برمی‌دارد و بقیه همچنان از کلید کلی استفاده می‌کنند. مقدار خالی یعنی «ست نشده».
+
+| متغیر | سرویس |
+|---|---|
+| `NESHAN_KEY_SEARCH` | Place search and reverse geocoding (neshan_search, neshan_reverse_geocode) |
+| `NESHAN_KEY_GEOCODING` | Address to coordinates (neshan_geocode, neshan_geocode_plus) |
+| `NESHAN_KEY_ROUTING` | Routing: live, no-traffic and typical modes (neshan_direction) |
+| `NESHAN_KEY_HISTORICAL` | Routing: historical mode (neshan_direction, traffic_mode='historical') |
+| `NESHAN_KEY_MATRIX` | Distance matrix (neshan_distance_matrix) |
+| `NESHAN_KEY_TSP` | Multi-stop route optimization (neshan_tsp) |
+| `NESHAN_KEY_MAP_MATCHING` | Snap GPS points to roads (neshan_map_matching) |
+| `NESHAN_KEY_ISOCHRONE` | Reachable area (neshan_isochrone) |
+| `NESHAN_KEY_STATIC` | Static map image (neshan_static_map) |
+| `NESHAN_KEY_STATIC_ARC` | Static map image with an arc (neshan_static_map_arc) |
+| `NESHAN_KEY_TRAFFIC` | Traffic analytics (neshan_traffic_analytics) |
+| `NESHAN_KEY_VRP` | Fleet routing (neshan_vrp_logistic) |
+| `NESHAN_KEY_POINT` | Place details by hash (neshan_get_point_by_hash) |
+
+مثال: کلید کلی برای همه، و یک کلید جدا فقط برای نقشه استاتیک:
+
+```json
+"env": {
+  "NESHAN_API_KEY": "کلید_کلی",
+  "NESHAN_KEY_STATIC": "کلید_نقشه_استاتیک"
+}
+```
 
 ## اجرا
 
 ```bash
-neshan-mcp          # حالت stdio (پیش‌فرض)، برای Claude Desktop / Cursor
-neshan-mcp-http     # حالت HTTP، روی پورت 3000
+neshan-mcp          # از طریق stdio، برای Claude Desktop / Cursor
 ```
 
-یا با Docker (حالت HTTP):
-
-```bash
-docker build -t neshan-mcp .
-docker run -p 3000:3000 --env-file .env neshan-mcp
-```
-
-در حالت HTTP می‌توانی کلید را به‌جای `.env` در هدر هر درخواست بفرستی.
+سرور با آخرین نسخه‌ی پروتکل MCP (`2026-07-28`) کار می‌کند و کلاینت‌های قدیمی‌تر (تا `2025-11-25`) هم پشتیبانی می‌شوند.
 
 ## اتصال به Claude Desktop
 
@@ -114,29 +131,13 @@ docker run -p 3000:3000 --env-file .env neshan-mcp
 
 Claude Desktop را ری‌استارت کن — از این به بعد می‌توانی مستقیم درباره‌ی نقشه، مسیر و آدرس از آن بپرسی.
 
-## اتصال از طریق HTTP (Cursor یا کلاینت‌های دیگر)
-
-اگر سرور را با `neshan-mcp-http` اجرا کرده‌ای:
-
-```json
-{
-  "mcpServers": {
-    "neshan": {
-      "type": "http",
-      "url": "http://localhost:3000/mcp",
-      "headers": { "Neshan-Api-Key": "کلید_شما_اینجا" }
-    }
-  }
-}
-```
-
 ## سوالات متداول
 
 **آیا کلید API رایگان است؟**
 نشان یک پلن رایگان برای شروع دارد؛ برای مصرف بیشتر باید طبق پلن‌های [platform.neshan.org](https://platform.neshan.org) ارتقا بدهی.
 
 **می‌توانم فقط بخشی از سرویس‌ها را فعال کنم؟**
-بله — برای هر سرویس (جستجو، مسیریابی، نقشه استاتیک و…) می‌توانی کلید جدا بگیری و جدا تنظیم کنی؛ کافی است مقدار `NESHAN_KEY_<SERVICE>` را در `.env` (یا در `env` تنظیمات کلاینت) ست کنی (مثلاً `NESHAN_KEY_STATIC`).
+بله — برای هر سرویس (جستجو، مسیریابی، نقشه استاتیک و…) می‌توانی کلید جدا بگیری و جدا تنظیم کنی؛ کافی است مقدار `NESHAN_KEY_<SERVICE>` را در `.env` (یا در `env` تنظیمات کلاینت) ست کنی (مثلاً `NESHAN_KEY_STATIC`). فهرست کامل در بخش «کلید کلی و کلید جدا برای هر سرویس» است.
 
 **خطای مربوط به کلید می‌گیرم، چه کار کنم؟**
 مطمئن شو کلید درست کپی شده و کلید به سرویس موردنظر (و برای سرور آماده، به سرویس MCP) دسترسی داشته باشد و در پنل نشان برای IP/دامنه‌ای که از آن درخواست می‌زنی محدودیتی نگذاشته باشی. اگر مشکل ادامه داشت، یک تیکت در پنل ثبت کن.

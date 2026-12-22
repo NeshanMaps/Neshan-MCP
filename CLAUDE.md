@@ -5,36 +5,31 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project overview
 
 
-This is **neshan-mcp** (v0.3.0): an MCP server wrapping the [Neshan Maps Platform](https://platform.neshan.org/docs) REST API. It exposes search, geocoding, routing, isochrone, distance matrix, TSP, static maps, traffic analytics, point-by-hash lookup, and VRP as MCP tools usable by Claude Desktop, Cursor, and similar AI clients.
+This is **neshan-mcp** (v0.4.0): an MCP server wrapping the [Neshan Maps Platform](https://platform.neshan.org/docs) REST API. It exposes search, geocoding, routing, isochrone, distance matrix, TSP, static maps, traffic analytics, point-by-hash lookup, and VRP as MCP tools usable by Claude Desktop, Cursor, and similar AI clients.
 
 ## Commands
 
 ```bash
-# Install (editable)
-pip install -e .
+# Install (editable, Python >= 3.11)
+python3 -m venv .venv && .venv/bin/pip install -e .
 
-# Run stdio mode (default)
+# Run (stdio is the only transport)
 neshan-mcp
-
-# Run HTTP mode
-neshan-mcp-http
-
-# Docker
-docker build -t neshan-mcp .
-docker run -p 3000:3000 --env-file .env neshan-mcp
 ```
+
+Stack: FastMCP 4.x on the official `mcp` SDK 2.x. The server speaks MCP `2026-07-28` (stateless `server/discover`) and still accepts the `initialize` handshake (up to `2025-11-25`) for older clients.
 
 There is no test suite currently. Linting/type checking commands are not configured.
 
 ## Architecture
 
-The codebase follows a strict four-layer pipeline: `tool → handler → service → http`
+The codebase follows a strict four-layer pipeline: `tool → handler → service → NeshanClient`
 
 ```
 tools/         thin MCP interface; only calls handler, never service directly
 handlers/      Pydantic validation → service call → normalize errors via @handle_api_errors
 services/      map args to Neshan API endpoints; no MCP knowledge
-services/base/ NeshanClient — sole network point (httpx, retry, key injection)
+services/base/ NeshanClient — sole outbound network point to the Neshan REST API (httpx, retry, key injection)
 ```
 
 
@@ -44,22 +39,23 @@ All domains (`search`, `routing`, `map`, `traffic`, `vrp`, `point`) are organize
 ### Key files
 
 - `createServer.py` — FastMCP factory; wires `NeshanClient` lifespan + `register_all`
-- `constants.py` — all endpoint paths with `[verified]` / `[VERIFY]` markers; bump versions here
-- `appConfig.py` — `Settings` dataclass reads env vars; `env_key_for(service)` for stdio fallback
-- `auth/apiKeyResolver.py` — key resolution: HTTP header → per-service header → env fallback
-- `utils/apiErrorHandler.py` — `NeshanError`, `handle_api_errors` decorator, error hint map
-- `handlers/shared/responseTrimmer.py` — shared response post-processing
+- `constants.py` — endpoint paths (bump versions here) and `SERVICES`, the list of key-scoped services
+- `appConfig.py` — `Settings` dataclass (timeout, retries, log level) read from env / `.env`
+- `auth/apiKeyResolver.py` — `resolve_key(service)`: `NESHAN_KEY_<SERVICE>` → `NESHAN_API_KEY`
+- `utils/apiErrorHandler.py` — `NeshanError`, `handle_api_errors` decorator (raises `ToolError`, so clients get `isError=true`), error hint map
+- `utils/responseTrimmer.py` — shared response post-processing (drops null fields)
 
 ### API key resolution
 
-In **HTTP mode**, the client passes the key per-request:
-- `Neshan-Api-Key` — used for all services
-- `Neshan-Api-Key-<service>` — per-service override (service names: `search`, `geocoding`, `routing`, `historical`, `matrix`, `tsp`, `static`, `static_arc`, `isochrone`, `map_matching`, `traffic`, `vrp`, `point`)
-- `Api-Key` — alias
+Keys come only from the environment (or `.env`), read on every call:
+1. `NESHAN_KEY_<SERVICE>` — per-service key, e.g. `NESHAN_KEY_STATIC`
+2. `NESHAN_API_KEY` — global key for every service without its own
 
-In **stdio mode**, keys fall back to env: `NESHAN_API_KEY` (default) or `NESHAN_KEY_<SERVICE>` per-service overrides (see `constants.py:KEY_OVERRIDE_ENV`).
+An empty value counts as unset. Service names are the keys of `constants.SERVICES`: `search`, `geocoding`, `routing`, `historical`, `matrix`, `tsp`, `map_matching`, `isochrone`, `static`, `static_arc`, `traffic`, `vrp`, `point`. A new service must be added there, and passed as `service=` from its service function.
 
-Static map endpoints send the key as a query param (`key=`) instead of a header — handled in `NeshanClient.get_bytes_with_query_key`.
+Static map endpoints send the key as a query param (`key=`) instead of a header — handled in `NeshanClient.get_bytes_with_query_key`. The `httpx` logger is raised to WARNING so these URLs never reach the log.
+
+Tools that return an image alongside data return a list `[dict, Image]`; an `Image` nested inside a dict is serialized as a plain string by FastMCP.
 
 ## Naming convention
 

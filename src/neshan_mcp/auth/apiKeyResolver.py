@@ -1,27 +1,32 @@
-"""Resolve the API key: client HTTP header first, env fallback (stdio).
+"""Resolve the Neshan API key for a service from the environment.
 
-HTTP mode (primary): the client sends the key per request:
-    Neshan-Api-Key: <key>
-    Neshan-Api-Key-<service>: <key>
-    Api-Key: <key>
+Order: NESHAN_KEY_<SERVICE> (per-service override) -> NESHAN_API_KEY (global key).
+Values are read on every call, so a changed env is picked up without a restart
+of the resolver, and an empty value counts as unset.
 """
 
 from __future__ import annotations
 
-from fastmcp.server.dependencies import get_http_headers
+import os
 
-from ..appConfig import env_key_for
-from ..constants import HEADER_ALIAS, HEADER_BASE
+from ..constants import DEFAULT_KEY_ENV, SERVICES, service_key_env
 
 
 def resolve_key(service: str) -> str:
-    headers = get_http_headers()  # {} outside an HTTP request (stdio)
-    if headers:
-        svc = f"{HEADER_BASE}-{service}"
-        if headers.get(svc):
-            return headers[svc]
-        if headers.get(HEADER_BASE):
-            return headers[HEADER_BASE]
-        if headers.get(HEADER_ALIAS):
-            return headers[HEADER_ALIAS]
-    return env_key_for(service)
+    if service not in SERVICES:
+        raise KeyError(f"unknown Neshan service: {service!r}")
+    return (os.getenv(service_key_env(service)) or os.getenv(DEFAULT_KEY_ENV) or "").strip()
+
+
+def configured_services() -> dict[str, str]:
+    """For each service, where its key comes from: 'service', 'global' or 'missing'."""
+    has_global = bool((os.getenv(DEFAULT_KEY_ENV) or "").strip())
+    result = {}
+    for service in SERVICES:
+        if (os.getenv(service_key_env(service)) or "").strip():
+            result[service] = "service"
+        elif has_global:
+            result[service] = "global"
+        else:
+            result[service] = "missing"
+    return result

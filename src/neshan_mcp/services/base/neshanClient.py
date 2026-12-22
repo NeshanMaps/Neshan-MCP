@@ -9,6 +9,7 @@ import httpx
 
 from ...appConfig import settings
 from ...auth import resolve_key
+from ...constants import service_key_env
 from ...utils import NeshanError, get_logger
 
 logger = get_logger("neshan_mcp.http")
@@ -58,8 +59,8 @@ class NeshanClient:
         if not key:
             raise NeshanError(
                 None,
-                "No API key found. Send it in the 'Neshan-Api-Key' request header "
-                "(HTTP mode) or set NESHAN_API_KEY in the environment (stdio mode).",
+                f"No API key for service '{service}'. Set NESHAN_API_KEY (all services) "
+                f"or {service_key_env(service)} (this service only) in the environment.",
             )
 
         headers: dict[str, str] = {"Accept": "application/json" if expect_json else "*/*"}

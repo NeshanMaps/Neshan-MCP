@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 
+from importlib.metadata import PackageNotFoundError, version
+
 from fastmcp import FastMCP
 
 from .services import NeshanClient
@@ -26,6 +28,13 @@ INSTRUCTIONS = (
 )
 
 
+def _package_version() -> str:
+    try:
+        return version("neshan-mcp")
+    except PackageNotFoundError:  # running from a source tree that isn't installed
+        return "0.0.0"
+
+
 def create_server() -> FastMCP:
     client = NeshanClient()
 
@@ -36,6 +45,8 @@ def create_server() -> FastMCP:
         finally:
             await client.aclose()
 
-    mcp = FastMCP(name="neshan-mcp", instructions=INSTRUCTIONS, lifespan=lifespan)
+    mcp = FastMCP(
+        name="neshan-mcp", version=_package_version(), instructions=INSTRUCTIONS, lifespan=lifespan
+    )
     register_all(mcp, client)
     return mcp

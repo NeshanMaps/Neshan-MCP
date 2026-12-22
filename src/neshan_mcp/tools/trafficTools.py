@@ -16,7 +16,8 @@ def register(mcp, client: NeshanClient) -> None:
         - **kpi**: overall traffic congestion score for the location (higher = more congested).
         - **chart**: 24-hour traffic breakdown — one entry per hour with a numeric score and
           a color key (green → free flow, yellow → moderate, orange → heavy, red → congested).
-        - **static_map**: a PNG image of the area (~500 m radius) with traffic overlay.
+        - A separate PNG image block of the area (~500 m radius) with traffic overlay,
+          returned after the JSON data when the API provides a map.
 
         Args:
             lat: Latitude of the location.
